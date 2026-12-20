@@ -11,10 +11,11 @@
     "web-ext": "^10.0.0"
   },
   "scripts": {
-    "build": "esbuild src/main.ts --bundle --outfile=dist/main.js --target=chrome89 --format=iife",
+    "build": "esbuild src/main.ts --bundle --outfile=dist/main.js --target=chrome89 --format=iife && esbuild src/popup.ts --bundle --outfile=dist/popup.js --target=chrome89 --format=iife",
     "build:all": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && npm run typecheck && node --experimental-strip-types tests/paths.test.mts && node tests/engine.test.mjs && node tests/dom.test.mjs",
+    "test": "npm run build && npm run typecheck && node --experimental-strip-types tests/paths.test.mts && node --experimental-strip-types tests/timer.test.mts && node --experimental-strip-types tests/cws.test.mts && node tests/engine.test.mjs && node tests/dom.test.mjs",
+    "test:visual": "node tests/visual.test.mjs",
     "test:e2e": "node tests/e2e.test.mjs",
     "pack": "node scripts/pack.mjs",
     "watch": "nodemon --watch src --watch sites --ext ts,css,json --exec \"npm run build:all\"",

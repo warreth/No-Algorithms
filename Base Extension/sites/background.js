@@ -16,7 +16,7 @@ function openWelcomePage() {
 chrome.runtime.onInstalled.addListener((details) => {
     if (details.reason === 'install') {
         openWelcomePage();
-    } else if (details.reason === 'update') {
+    } else if (details.reason === 'update' && chrome.management?.getSelf) {
         // Only open on update if we are actively developing the extension (unpacked)
         chrome.management.getSelf((self) => {
             if (self.installType === 'development') {

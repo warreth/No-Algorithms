@@ -15,6 +15,19 @@
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "sites/popup/index.html",
+    "default_title": "No Algorithms",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
   "content_scripts": [
     {
       "matches": [
@@ -137,17 +150,6 @@
         "sites/twitch/style.css"
       ],
       "run_at": "document_start"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "sites/*",
-        "sites/**/*"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
     }
   ]
 }

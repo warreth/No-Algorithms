@@ -5,6 +5,7 @@
 /dist/
 /build/
 /out/
+/test-artifacts/
 # Ignore JS files in the root (but not everywhere, else sites/background.js gets ignored)
 /*.js
 /*.js.map
