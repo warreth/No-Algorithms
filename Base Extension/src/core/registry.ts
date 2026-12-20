@@ -1,4 +1,5 @@
 import type { SiteRule } from "./types.ts";
+import { matchesDomains } from "./paths.ts";
 import { youtubeRule } from "../sites/youtube.ts";
 import { instagramRule } from "../sites/instagram.ts";
 import { redditRule } from "../sites/reddit.ts";
@@ -25,10 +26,7 @@ const siteRules: SiteRule[] = [
     twitchRule
 ];
 
-/** Hostname matches when a registered domain is a suffix of it. */
+/** Hostname matches when a registered domain is equal to or a suffix of it. */
 export function getActiveRules(hostname: string): SiteRule[] {
-    return siteRules.filter(rule => {
-        const domains = Array.isArray(rule.domain) ? rule.domain : [rule.domain];
-        return domains.some(d => hostname === d || hostname.endsWith("." + d));
-    });
+    return siteRules.filter((rule) => matchesDomains(hostname, rule.domain));
 }

@@ -1,7 +1,6 @@
 /**
- * The single focus overlay used by every blocked surface (Reddit home,
- * TikTok, GitHub explore, Snapchat consumer pages). Uniform design tokens
- * live in sites/shared/overlay.css which the build inlines per site.
+ * The single focus overlay used by every blocked surface. Uniform design
+ * tokens live in sites/shared/overlay.css which the build inlines per site.
  */
 const OVERLAY_CLASS = "noalg-overlay";
 
@@ -24,14 +23,32 @@ export function createFocusOverlay(id: string): HTMLDivElement | null {
   sponsorLink.href = "https://github.com/sponsors/WarreTh";
   sponsorLink.target = "_blank";
   sponsorLink.rel = "noopener noreferrer";
-  sponsorLink.textContent = "♥ Support No Algorithms";
+  sponsorLink.textContent = "Support No Algorithms";
 
   overlay.append(title, subtitle, sponsorLink);
   return overlay;
 }
 
-/** Convenience: create + append to body in one call. */
+/** Convenience: create and append to body in one call. */
 export function mountFocusOverlay(id: string): void {
+  if (!document.body) return;
   const overlay = createFocusOverlay(id);
   if (overlay) document.body.appendChild(overlay);
+}
+
+/** Remove an existing focus overlay by ID if present. */
+export function removeFocusOverlay(id: string): void {
+  document.getElementById(id)?.remove();
+}
+
+/** Pause and mute any playing video/audio elements hidden behind an overlay. */
+export function pauseBackgroundMedia(root: ParentNode = document): void {
+  root.querySelectorAll<HTMLMediaElement>("video, audio").forEach((media) => {
+    try {
+      if (!media.paused) media.pause();
+      if (!media.muted) media.muted = true;
+    } catch {
+      // Ignore media elements that reject programmatic pause in test doubles.
+    }
+  });
 }
