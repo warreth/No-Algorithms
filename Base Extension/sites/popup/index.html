@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No Algorithms</title>
+    <link rel="stylesheet" href="../shared/overlay.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="popup-root noalg-panel">
+        <header class="popup-header">
+            <img src="../../icons/32.png" alt="No Algorithms" width="24" height="24" class="popup-icon">
+            <div>
+                <h1 class="popup-title">No Algorithms</h1>
+                <p class="popup-subtitle">Site filters stay always on.</p>
+            </div>
+        </header>
+
+        <main class="popup-section">
+            <div class="popup-section-title">Page timer</div>
+
+            <label class="noalg-toggle-row" for="toggle-timer-enabled">
+                <span class="noalg-toggle-meta">
+                    <span class="noalg-toggle-label">Show page timer</span>
+                    <span class="noalg-toggle-desc">Display elapsed time in the corner.</span>
+                </span>
+                <input type="checkbox" id="toggle-timer-enabled" class="noalg-switch" checked>
+            </label>
+
+            <label class="noalg-toggle-row" id="row-timer-grow" for="toggle-timer-grow">
+                <span class="noalg-toggle-meta">
+                    <span class="noalg-toggle-label">Grow timer over time</span>
+                    <span class="noalg-toggle-desc">Scale the timer up every 3 minutes.</span>
+                </span>
+                <input type="checkbox" id="toggle-timer-grow" class="noalg-switch" checked>
+            </label>
+        </main>
+
+        <footer class="popup-footer">
+            <button type="button" id="open-lock-guide" class="noalg-button noalg-button--secondary">
+                Browser lock guide
+            </button>
+        </footer>
+    </div>
+
+    <script src="../../dist/popup.js"></script>
+</body>
+</html>

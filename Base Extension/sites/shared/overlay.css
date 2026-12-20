@@ -1,9 +1,52 @@
 /* ============================================================
-   No Algorithms — shared overlay design tokens.
-   The build inlines this into every site css bundle; keep every
-   blocked-surface UI (overlay, sponsor link, hidden state) in sync
-   by editing this file only.
+   No Algorithms - shared design tokens and UI styles.
+   The build inlines this into every site CSS bundle; popup and
+   welcome pages link it directly. Edit this file to keep every
+   blocked surface, timer, popup, and welcome view in sync.
    ============================================================ */
+
+:root {
+    --noalg-bg: #f6f7f9;
+    --noalg-surface: #ffffff;
+    --noalg-card: #f6f6f6;
+    --noalg-fg: #181a1f;
+    --noalg-muted: #555c68;
+    --noalg-border: #dfe3ea;
+    --noalg-accent: #181a1f;
+    --noalg-accent-hover: #323640;
+    --noalg-accent-fg: #ffffff;
+    --noalg-switch-off: #cfd5df;
+    --noalg-switch-on: #181a1f;
+    --noalg-switch-thumb: #ffffff;
+    --noalg-code-bg: #1e293b;
+    --noalg-code-fg: #f8fafc;
+    --noalg-inline-code-bg: #e7ebf0;
+    --noalg-inline-code-fg: #181a1f;
+    --noalg-radius: 10px;
+    --noalg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --noalg-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --noalg-bg: #111317;
+        --noalg-surface: #1a1d24;
+        --noalg-card: #1f232b;
+        --noalg-fg: #f1f3f5;
+        --noalg-muted: #a3abb8;
+        --noalg-border: #2e3440;
+        --noalg-accent: #f1f3f5;
+        --noalg-accent-hover: #d8dce3;
+        --noalg-accent-fg: #111317;
+        --noalg-switch-off: #3a4150;
+        --noalg-switch-on: #f1f3f5;
+        --noalg-switch-thumb: #111317;
+        --noalg-code-bg: #0b0d10;
+        --noalg-code-fg: #e5e9f0;
+        --noalg-inline-code-bg: #2a303c;
+        --noalg-inline-code-fg: #f1f3f5;
+    }
+}
 
 .noalg-overlay {
     position: fixed;
@@ -16,49 +59,87 @@
     justify-content: center;
     text-align: center;
     background: transparent;
-    color: var(--noalg-fg, #1c1c1c);
-    padding: 60px;
+    color: var(--noalg-fg, #181a1f);
+    padding: 48px 32px;
     z-index: 999999;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--noalg-font);
+    max-width: min(92vw, 520px);
+    box-sizing: border-box;
 }
 
 .noalg-overlay h1 {
     font-size: 32px;
-    margin-bottom: 16px;
+    margin: 0 0 14px;
     font-weight: 800;
     letter-spacing: -0.02em;
+    color: inherit;
 }
 
 .noalg-overlay p {
-    font-size: 18px;
-    opacity: 0.7;
+    font-size: 17px;
+    opacity: 0.78;
     max-width: 400px;
     line-height: 1.5;
-    margin-bottom: 24px;
+    margin: 0 0 24px;
+    color: inherit;
 }
 
 .noalg-overlay--inline {
     position: sticky;
     top: 0;
-    background: var(--noalg-card, #fff);
-    border: 1px solid var(--noalg-border, #ddd);
-    border-radius: 8px;
+    left: auto;
+    transform: none;
+    background: var(--noalg-card, #f6f6f6);
+    border: 1px solid var(--noalg-border, #dfe3ea);
+    border-radius: var(--noalg-radius, 10px);
     padding: 40px 20px;
-    margin-bottom: 16px;
+    margin: 0 auto 16px;
+    max-width: 100%;
+    z-index: 10;
+}
+
+.noalg-caught-up {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px 20px;
+    margin: 16px auto;
+    max-width: 470px;
+    border: 1px solid var(--noalg-border, #dfe3ea);
+    border-radius: var(--noalg-radius, 10px);
+    background: var(--noalg-card, #f6f6f6);
+    color: var(--noalg-fg, #181a1f);
+    font-family: var(--noalg-font);
+}
+
+.noalg-caught-up h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.noalg-caught-up p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--noalg-muted, #555c68);
+    line-height: 1.45;
 }
 
 .noalg-sponsor-link {
     font-size: 12px;
     color: inherit;
-    opacity: 0.4;
+    opacity: 0.55;
     text-decoration: none;
-    margin-top: 32px;
+    margin-top: 24px;
     transition: opacity 0.2s;
     font-weight: 500;
 }
 
 .noalg-sponsor-link:hover {
-    opacity: 0.8 !important;
+    opacity: 0.9 !important;
 }
 
 .noalg-hidden {
@@ -67,8 +148,157 @@
     width: 0 !important;
 }
 
-@media (prefers-color-scheme: dark) {
-    .noalg-overlay {
-        color: #f1f1f1;
-    }
+/* --- Page timer -------------------------------------------------------- */
+
+#noalg-page-timer {
+    position: fixed;
+    bottom: 15px;
+    left: 15px;
+    z-index: 2147483647;
+    pointer-events: none;
+    background-color: rgba(0, 0, 0, 0.45);
+    color: rgba(255, 255, 255, 0.88);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-family: var(--noalg-mono);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    backdrop-filter: blur(4px);
+    transition: opacity 0.3s ease, transform 0.5s ease, background-color 0.3s ease;
+    transform-origin: bottom left;
+    opacity: 0.55;
+}
+
+#noalg-page-timer.noalg-timer--long {
+    opacity: 0.85;
+    background-color: rgba(0, 0, 0, 0.68);
+}
+
+/* --- Shared UI components (popup and welcome) -------------------------- */
+
+.noalg-panel {
+    background: var(--noalg-surface);
+    color: var(--noalg-fg);
+    border: 1px solid var(--noalg-border);
+    border-radius: var(--noalg-radius);
+    font-family: var(--noalg-font);
+    box-sizing: border-box;
+}
+
+.noalg-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px 14px;
+    font-family: var(--noalg-font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--noalg-accent-fg);
+    background-color: var(--noalg-accent);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    box-sizing: border-box;
+}
+
+.noalg-button:hover {
+    background-color: var(--noalg-accent-hover);
+}
+
+.noalg-button:active {
+    transform: scale(0.99);
+}
+
+.noalg-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.noalg-button--secondary {
+    color: var(--noalg-fg);
+    background-color: transparent;
+    border-color: var(--noalg-border);
+}
+
+.noalg-button--secondary:hover {
+    background-color: var(--noalg-card);
+}
+
+.noalg-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    cursor: pointer;
+}
+
+.noalg-toggle-row.is-disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.noalg-toggle-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.noalg-toggle-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--noalg-fg);
+}
+
+.noalg-toggle-desc {
+    font-size: 11px;
+    color: var(--noalg-muted);
+    line-height: 1.35;
+}
+
+.noalg-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 36px;
+    height: 20px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--noalg-switch-off);
+    border-radius: 999px;
+    margin: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.noalg-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--noalg-switch-thumb);
+    transition: transform 0.15s ease;
+}
+
+.noalg-switch:checked {
+    background-color: var(--noalg-switch-on);
+}
+
+.noalg-switch:checked::after {
+    transform: translateX(16px);
+}
+
+.noalg-switch:disabled {
+    cursor: not-allowed;
+}
+
+.noalg-switch:focus-visible,
+.noalg-button:focus-visible {
+    outline: 2px solid var(--noalg-accent);
+    outline-offset: 2px;
 }

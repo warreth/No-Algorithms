@@ -1,0 +1,63 @@
+/* Popup layout. Design tokens and controls come from ../shared/overlay.css. */
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--noalg-bg);
+    color: var(--noalg-fg);
+    font-family: var(--noalg-font);
+    width: 300px;
+}
+
+.popup-root {
+    border: none;
+    border-radius: 0;
+    padding: 16px;
+    background: var(--noalg-surface);
+}
+
+.popup-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--noalg-border);
+}
+
+.popup-icon {
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.popup-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+.popup-subtitle {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: var(--noalg-muted);
+}
+
+.popup-section {
+    padding: 12px 0 6px;
+}
+
+.popup-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--noalg-muted);
+    margin-bottom: 4px;
+}
+
+.popup-footer {
+    padding-top: 10px;
+    border-top: 1px solid var(--noalg-border);
+}
