@@ -1,43 +1,57 @@
-/* No Algorithms — Instagram
-   The followed feed, DMs, stories, profiles and SEARCH stay untouched.
-   Removed: Reels tab and permalinks, Explore, and every recommended /
-   sponsored / ad unit detected by the content script. */
+/* No Algorithms - Instagram
+   The followed feed, DMs, stories, profiles, search, and single shared
+   reel permalinks stay usable. Removed: Reels tab, Explore, Audio,
+   suggested/sponsored/collab posts, caught-up suggested section, and
+   right-rail account suggestions. */
 
-/* Nav entries — href-scoped so the Search icon and DMs never break. */
+/* Nav entries: href and og_href scoped so rewritten links stay hidden
+   while Search, DMs, and single reel permalinks never break. */
+a[href="/reels"],
 a[href="/reels/"],
-a[href^="/reels/"],
+a[href^="/reels/?"],
+a[og_href="/reels"],
+a[og_href="/reels/"],
+a[og_href^="/reels/?"],
+a[href="/explore"],
+a[href="/explore/"],
 a[href^="/explore"],
+a[og_href="/explore"],
+a[og_href="/explore/"],
+a[og_href^="/explore"],
 a[href^="/audio/"],
+a[og_href^="/audio/"],
 
 /* Profile Reels sub-tab (JS also hides these; CSS is the fast path). */
-main a[href$="/reels/"]
-
-{
+main a[href$="/reels/"],
+main a[og_href$="/reels/"] {
     display: none !important;
 }
 
 /* Recommended / sponsored / ad units flagged by the content script.
-   Hiding the wrapper (parent with <=2 children) kills the half-post
-   artifacts and the infinite-load spinner too. */
+   Hiding the wrapper (parent with <=2 children) removes half-post
+   artifacts and infinite-load spinners too. */
 article[data-noalg-hide="true"],
 [data-noalg-hide="true"],
-[data-noalg-verdict="blocked"]
-
-{
+[data-noalg-verdict="blocked"] {
     display: none !important;
     height: 0 !important;
     width: 0 !important;
     overflow: hidden !important;
 }
 
-/* Single reel opened from a DM: kill the next/prev affordances so it
+/* Single reel opened from a DM: remove next/prev affordances so it
    cannot become a scrollable feed. */
-body.noalg-reel-view [aria-label*="Next"],
-body.noalg-reel-view [aria-label*="next"],
+body.noalg-reel-view [aria-label*="Next" i],
+body.noalg-reel-view [aria-label*="Previous" i],
+body.noalg-reel-view [aria-label*="Volgende" i],
+body.noalg-reel-view [aria-label*="Vorige" i],
 body.noalg-reel-view .coreSpriteRightChevron,
 body.noalg-reel-view ._aaqg ._aaqf,
-body.noalg-reel-view button:has(svg[aria-label="Next"])
-
-{
+body.noalg-reel-view button:has(svg[aria-label="Next"]),
+body.noalg-reel-view button:has(svg[aria-label="Previous"]) {
     display: none !important;
+}
+
+body.noalg-reel-view {
+    overflow: hidden !important;
 }

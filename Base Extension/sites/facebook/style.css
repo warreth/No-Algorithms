@@ -1,13 +1,17 @@
-/* No Algorithms — Facebook
-   Reels, Watch, Gaming, Meta AI and the ranked home feed are removed;
-   profiles, groups and events stay usable. Shared overlay tokens are
-   inlined by the build. */
+/* No Algorithms - Facebook
+   Reels, Watch, Gaming, Meta AI, comment boxes, and the ranked home feed
+   are removed; profiles, groups, and events stay usable. Shared overlay
+   tokens are inlined by the build. */
 
-/* Reels / watch / gaming surfaces in top nav, sidebars and feeds. */
+/* Reels / watch / gaming surfaces in top nav, sidebars, and feeds. */
 a[href*="/reels/"],
 a[href*="/reel/"],
 a[href*="/watch/"],
 a[href*="/gaming/"],
+a[og_href*="/reels/"],
+a[og_href*="/reel/"],
+a[og_href*="/watch/"],
+a[og_href*="/gaming/"],
 [aria-label="Reels"],
 [aria-label="Gaming"],
 [aria-label="Watch"],
@@ -19,9 +23,6 @@ div[aria-label*="Meta AI"],
 div[aria-label="Leave a comment"],
 div[aria-label*="Comment"],
 form[aria-label="Comment"],
-[aria-label="Write a comment"],
-
-/* Algo posts flagged by the content script. */
-.noalgo-hidden {
+[aria-label="Write a comment"] {
     display: none !important;
 }

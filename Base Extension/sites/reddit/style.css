@@ -1,11 +1,12 @@
-/* No Algorithms — Reddit
-   Post pages only; every other surface (home feed, popular, all) gets the
+/* No Algorithms - Reddit
+   Deliberate subreddits (/r/<name>), post pages (/comments/), profiles,
+   and search stay usable. Home feeds, /r/popular, and /r/all get the
    shared focus overlay. Shared overlay tokens are inlined by the build. */
 
-/* Hide the feed everywhere except post pages. */
-body:not(.noalg-post-page) #main-content,
-body:not(.noalg-post-page) shreddit-feed,
-body:not(.noalg-post-page) .subgrid-container {
+/* Hide algorithmic feeds on blocked routes. */
+body.noalg-reddit-blocked #main-content,
+body.noalg-reddit-blocked shreddit-feed,
+body.noalg-reddit-blocked .subgrid-container {
     display: none !important;
 }
 
@@ -14,21 +15,5 @@ reddit-sidebar-nav,
 #right-sidebar-container,
 [slot="right-sidebar"],
 #left-sidebar-container {
-    display: none !important;
-}
-
-/* Site-wide search bar. */
-shreddit-search-bar,
-#AppRouter-main-content shreddit-search-bar,
-search-dynamic-id-cache-wrapper,
-#search-input {
-    display: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-    visibility: hidden !important;
-}
-
-/* Focus overlay only shows off post pages. */
-body.noalg-post-page #noalg-reddit-focus {
     display: none !important;
 }

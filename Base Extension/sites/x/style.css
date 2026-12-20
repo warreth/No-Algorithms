@@ -1,32 +1,32 @@
-/* No Algorithms — X (Twitter)
-   Keep: timeline of accounts you follow, post permalinks, profiles,
-   notifications, bookmarks, lists. Remove: the For You ranked feed,
-   Explore/Trending, and every "Who to follow" / "What's happening"
-   recommendation module. Shared overlay tokens are inlined by the build. */
+/* No Algorithms - X (Twitter)
+   Keep: Following timeline, post permalinks, profiles, notifications,
+   bookmarks, lists, and search. Remove: the For You ranked feed,
+   Explore/Trending, and recommendation modules. */
 
-/* For You ranked feed (JS toggles body class when the selected home tab
-   is not Following). */
-body.noalg-x-foryou [data-testid="primaryColumn"] > div:last-child,
-body.noalg-x-foryou div[aria-label="Timeline: Your home timeline"] {
+/* Hide only the timeline region while For You is selected so the tablist
+   stays visible and clickable. */
+body.noalg-x-foryou div[aria-label*="Home timeline" i],
+body.noalg-x-foryou [data-testid="primaryColumn"] section[role="region"] {
     visibility: hidden !important;
     height: 0 !important;
     overflow: hidden !important;
 }
 
-/* Recommendation modules — right sidebar and inline inserts. */
+/* Recommendation modules, right sidebar, and upsells. */
 [data-testid="sidebarColumn"],
 aside[aria-label*="Who to follow" i],
 section[aria-label*="Who to follow" i],
 div[aria-label*="Who to follow" i],
 div[aria-label*="Trending" i],
 a[href^="/i/topics"],
+a[href^="/i/premium"],
+a[href^="/i/grok"],
 nav[aria-label="Explore navigation"],
 [aria-label="Trending" i] {
     display: none !important;
 }
 
-/* Explore/search routes: covered by the focus overlay; hide the leftover
-   app chrome underneath it. */
+/* Explore/trending routes: covered by the focus overlay. */
 html.noalg-x-blocked [data-testid="primaryColumn"],
 html.noalg-x-blocked [data-testid="sidebarColumn"] {
     visibility: hidden !important;

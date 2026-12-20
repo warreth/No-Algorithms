@@ -1,14 +1,18 @@
-/* No Algorithms — YouTube
+/* No Algorithms - YouTube
    Subscriptions-only browsing: home feed redirects to /feed/subscriptions,
-   Shorts are removed everywhere, watch pages blur+disable recommendations
+   Shorts are removed everywhere, watch pages blur and disable recommendations
    and hide comments. Shared overlay tokens are inlined by the build. */
 
 /* --- Mobile ------------------------------------------------------------ */
 
 ytm-rich-section-renderer:has(a[href*="/shorts/"]),
+ytm-rich-section-renderer:has(a[og_href*="/shorts/"]),
 ytm-rich-item-renderer:has(a[href*="/shorts/"]),
+ytm-rich-item-renderer:has(a[og_href*="/shorts/"]),
 ytm-video-with-context-renderer:has(a[href*="/shorts/"]),
+ytm-video-with-context-renderer:has(a[og_href*="/shorts/"]),
 ytm-item-section-renderer:has(a[href*="/shorts/"]),
+ytm-item-section-renderer:has(a[og_href*="/shorts/"]),
 ytm-pivot-bar-item-renderer:has(.pivot-w2w),
 ytm-pivot-bar-item-renderer:has(.pivot-shorts),
 lazy-list > ytm-reel-shelf-renderer {
@@ -20,18 +24,30 @@ lazy-list > ytm-reel-shelf-renderer {
 /* --- Shorts shelves and cards, all surfaces ----------------------------- */
 
 #contents.ytd-rich-grid-renderer ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+#contents.ytd-rich-grid-renderer ytd-rich-item-renderer:has(a[og_href*="/shorts/"]),
 #contents.ytd-rich-grid-renderer ytd-rich-section-renderer:has(a[href*="/shorts/"]),
+#contents.ytd-rich-grid-renderer ytd-rich-section-renderer:has(a[og_href*="/shorts/"]),
 ytd-video-renderer:has(a[href*="/shorts/"]),
+ytd-video-renderer:has(a[og_href*="/shorts/"]),
 ytd-grid-video-renderer:has(a[href*="/shorts/"]),
+ytd-grid-video-renderer:has(a[og_href*="/shorts/"]),
 ytd-compact-video-renderer:has(a[href*="/shorts/"]),
+ytd-compact-video-renderer:has(a[og_href*="/shorts/"]),
 ytd-reel-item-renderer,
 ytd-reel-shelf-renderer,
 ytd-rich-shelf-renderer[is-shorts],
+ytd-rich-shelf-renderer:has(a[href*="/shorts/"]),
+ytd-rich-shelf-renderer:has(a[og_href*="/shorts/"]),
 ytd-reel-shelf-renderer:has(#title),
+ytm-shorts-lockup-view-model,
+ytm-shorts-lockup-view-model-v2,
+grid-shelf-view-model:has(a[href*="/shorts/"]),
+grid-shelf-view-model:has(a[og_href*="/shorts/"]),
+grid-shelf-view-model:has(a[og_href*="shorts"]),
 .ytChipBarViewModelChipWrapper:has(button[aria-label="Shorts"]),
 .yt-tab-shape[tab-title="Shorts"],
+yt-tab-shape[tab-title="Shorts"],
 ytd-search-filter-renderer:has(div[title*="Shorts"]),
-grid-shelf-view-model:has(a[og_href*="shorts"]),
 
 /* Notifications about shorts */
 ytd-notification-renderer:has(a[href*="shorts"]),
@@ -42,8 +58,8 @@ ytd-guide-section-renderer:has(a[title="Shorts"]),
 ytd-guide-section-renderer:has(a[title="Music"]),
 ytd-guide-section-renderer:has(a[href="/premium"]),
 ytd-guide-section-renderer:has(a[href="/gaming"]),
+ytd-guide-section-renderer:has(a[href="/playables"]),
 ytd-guide-section-renderer:has([title="More from YouTube"]),
-ytd-guide-section-renderer[guide-persistent-and-visible],
 ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
 ytd-guide-entry-renderer:has(a[title="Shorts"]),
 a[aria-label="Shorts"],
@@ -59,12 +75,16 @@ a[aria-label="Home"] {
     overflow: hidden;
 }
 
-/* Hard-hide the recommendation containers and comments. */
+/* Hard-hide recommendation containers, endscreen walls, and comments. */
 ytd-watch-next-secondary-results-renderer,
 ytd-item-section-renderer[target-id="watch-next-feed"],
 ytd-comments,
 #comments,
-.ytd-comments {
+.ytd-comments,
+.ytp-endscreen-content,
+.ytp-ce-element,
+.ytp-videowall-still,
+.ytp-fullscreen-grid {
     display: none !important;
     opacity: 0 !important;
     visibility: hidden !important;
@@ -74,52 +94,69 @@ ytd-comments,
 /* --- Info card ("What next? YOU decide.") ------------------------------ */
 
 #info-card {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--noalg-font);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 8px;
     width: 100%;
     min-height: 250px;
-    height: 100%;
+    padding: 24px 16px;
     margin-bottom: 20px;
-    border-radius: 10px;
-    background: rgb(246, 246, 246);
-    color: black;
+    border-radius: var(--noalg-radius);
+    background: var(--noalg-card);
+    border: 1px solid var(--noalg-border);
+    color: var(--noalg-fg);
     text-align: center;
+    box-sizing: border-box;
+}
+
+html[dark] #info-card {
+    background: #1f232b;
+    border-color: #2e3440;
+    color: #f1f3f5;
 }
 
 #info-card-top-text {
     font-size: 13px;
     font-weight: 400;
     letter-spacing: 0.02em;
-    opacity: 0.7;
+    opacity: 0.72;
 }
 
 #info-card-main-text {
     font-size: 26px;
     font-weight: 700;
     letter-spacing: -0.02em;
+    margin-bottom: 8px;
 }
 
 #info-card-button {
     width: 200px;
-    height: 50px;
-    color: white;
-    background-color: black;
-    border-color: transparent;
-    border-radius: 50px;
+    height: 44px;
+    border-radius: 999px;
+    color: var(--noalg-accent-fg);
+    background-color: var(--noalg-accent);
+    border: none;
+    font-family: var(--noalg-font);
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.15s ease;
 }
 
 #info-card-button:hover {
-    background-color: rgba(0, 0, 0, 0.8);
+    background-color: var(--noalg-accent-hover);
+}
+
+html[dark] #info-card-button {
+    color: #111317;
+    background-color: #f1f3f5;
 }
 
 /* --- Explore/discovery routes ------------------------------------------- */
 
-/* Guide entries: Trending, Music, Gaming, Sports, News, Courses,
-   Podcasts (link-rewrite also removes these anchors). */
 ytd-guide-entry-renderer:has(a[href="/feed/trending"]),
 ytd-guide-entry-renderer:has(a[href="/feed/music"]),
 ytd-guide-entry-renderer:has(a[href="/feed/gaming"]),
@@ -128,11 +165,25 @@ ytd-guide-entry-renderer:has(a[href="/feed/news"]),
 ytd-guide-entry-renderer:has(a[href="/feed/courses"]),
 ytd-guide-entry-renderer:has(a[href="/podcasts"]),
 ytd-guide-entry-renderer:has(a[href="/gaming"]),
+ytd-guide-entry-renderer:has(a[href="/playables"]),
+ytd-guide-entry-renderer:has(a[og_href="/feed/trending"]),
+ytd-guide-entry-renderer:has(a[og_href="/feed/music"]),
+ytd-guide-entry-renderer:has(a[og_href="/feed/gaming"]),
+ytd-guide-entry-renderer:has(a[og_href="/feed/sports"]),
+ytd-guide-entry-renderer:has(a[og_href="/feed/news"]),
+ytd-guide-entry-renderer:has(a[og_href="/feed/courses"]),
+ytd-guide-entry-renderer:has(a[og_href="/podcasts"]),
+ytd-guide-entry-renderer:has(a[og_href="/gaming"]),
+ytd-guide-entry-renderer:has(a[og_href="/playables"]),
 ytd-mini-guide-entry-renderer:has(a[href^="/feed/trending"]),
 ytd-mini-guide-entry-renderer:has(a[href^="/feed/music"]),
 ytd-mini-guide-entry-renderer:has(a[href^="/feed/gaming"]),
+ytd-mini-guide-entry-renderer:has(a[href^="/playables"]),
+ytd-mini-guide-entry-renderer:has(a[og_href^="/feed/trending"]),
+ytd-mini-guide-entry-renderer:has(a[og_href^="/feed/music"]),
+ytd-mini-guide-entry-renderer:has(a[og_href^="/feed/gaming"]),
+ytd-mini-guide-entry-renderer:has(a[og_href^="/playables"]),
 
-/* Trending/Explore shelves and chips on any remaining surface. */
 ytd-rich-section-renderer:has(a[href^="/feed/trending"]),
 ytd-rich-section-renderer:has(ytd-rich-shelf-renderer a[href^="/chart_"]),
 ytd-item-section-renderer:has(a[href^="/feed/trending"]),

@@ -11,7 +11,8 @@
     "/feed/news",
     "/feed/courses",
     "/podcasts",
-    "/gaming"
+    "/gaming",
+    "/playables"
   ],
   "remove_links_to_path": [
     "/shorts",
@@ -22,7 +23,8 @@
     "/feed/news",
     "/feed/courses",
     "/podcasts",
-    "/gaming"
+    "/gaming",
+    "/playables"
   ],
   "custom_path_titles": [
     {

@@ -1,8 +1,9 @@
-/* No Algorithms — TikTok
+/* No Algorithms - TikTok
    The whole app is an algorithmic feed: hide it and show the shared
    focus overlay. Shared overlay tokens are inlined by the build. */
 
 body #app,
+body #__next,
 body [data-e2e="tiktok-web-app"],
 body #main-content {
     display: none !important;
