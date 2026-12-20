@@ -1,20 +1,135 @@
 name: Release Extension
+
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version string without leading v (for example 1.5.0)"
+        required: true
+        type: string
+      publish_stores:
+        description: "Upload and publish to Firefox AMO and Chrome Web Store"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
+      should_publish: ${{ steps.version.outputs.should_publish }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: Base Extension/package-lock.json
+
+      - name: Install dependencies
+        working-directory: "Base Extension"
+        run: npm ci
+
+      - name: Run automated tests
+        working-directory: "Base Extension"
+        run: npm test
+
+      - name: Resolve version
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PUBLISH: ${{ inputs.publish_stores }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="${INPUT_VERSION#v}"
+            IS_PRE="false"
+            SHOULD_PUB="$INPUT_PUBLISH"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+            IS_PRE="${RELEASE_PRERELEASE:-false}"
+            if [ "$IS_PRE" = "false" ]; then
+              SHOULD_PUB="true"
+            else
+              SHOULD_PUB="false"
+            fi
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
+          echo "should_publish=$SHOULD_PUB" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build Chrome and Firefox extensions
+        working-directory: "Base Extension"
+        run: node scripts/build.mjs
+        env:
+          NEW_VERSION: ${{ env.VERSION }}
+
+      - name: Verify target manifests
+        working-directory: "Base Extension"
+        run: |
+          node -e '
+            const fs = require("fs");
+            const chrome = JSON.parse(fs.readFileSync("build/chrome/manifest.json", "utf8"));
+            const firefox = JSON.parse(fs.readFileSync("build/firefox/manifest.json", "utf8"));
+            if (chrome.manifest_version !== 3) throw new Error("Chrome must be MV3");
+            if (chrome.browser_specific_settings) throw new Error("Chrome manifest must not include browser_specific_settings");
+            if (firefox.manifest_version !== 2) throw new Error("Firefox must be MV2");
+            if (!firefox.browser_action) throw new Error("Firefox MV2 must use browser_action");
+            if (!Array.isArray(firefox.permissions) || !firefox.permissions.includes("*://*.youtube.com/*")) {
+              throw new Error("Firefox MV2 must declare host permissions in permissions");
+            }
+            console.log("Target manifests verified.");
+          '
+
+      - name: Lint Firefox extension
+        working-directory: "Base Extension"
+        run: npm run lint
+
+      - name: Create Zip and XPI archives
+        working-directory: "Base Extension/build"
+        run: |
+          (cd chrome && zip -rq "../chrome-extension-${{ env.VERSION }}.zip" .)
+          (cd firefox && zip -rq "../firefox-extension-${{ env.VERSION }}.xpi" .)
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-packages
+          path: |
+            Base Extension/build/chrome-extension-${{ env.VERSION }}.zip
+            Base Extension/build/firefox-extension-${{ env.VERSION }}.xpi
+            Base Extension/build/firefox/
+
+      - name: Attach packages to GitHub release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" \
+            "Base Extension/build/chrome-extension-${{ env.VERSION }}.zip" \
+            "Base Extension/build/firefox-extension-${{ env.VERSION }}.xpi" \
+            --clobber
+
+  publish-firefox:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: needs.build.outputs.should_publish == 'true'
     env:
       WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
       WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
-      CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
-      CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
-      CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
-      CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
-    permissions:
-      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,67 +139,79 @@ jobs:
         with:
           node-version: 20
 
+      - name: Check Firefox credentials
+        id: creds
+        run: |
+          if [ -n "$WEB_EXT_API_KEY" ] && [ -n "$WEB_EXT_API_SECRET" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Firefox AMO secrets are not set. Skipping upload."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download build artifacts
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: extension-packages
+          path: Base Extension/build
+
       - name: Install dependencies
+        if: steps.creds.outputs.ready == 'true'
         working-directory: "Base Extension"
         run: npm ci
 
-      - name: Get Version
-        id: version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
-
-      - name: Build Chrome and Firefox Extensions
+      - name: Submit to Mozilla Firefox Add-ons
+        if: steps.creds.outputs.ready == 'true'
         working-directory: "Base Extension"
-        run: node scripts/build.mjs
-        env:
-          NEW_VERSION: ${{ env.VERSION }}
+        run: npx web-ext sign --source-dir ./build/firefox --channel listed --approval-timeout 300000
 
-      - name: Install web-ext
-        run: npm install -g web-ext
+  publish-chrome:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: needs.build.outputs.should_publish == 'true'
+    env:
+      CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+      CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+      CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+      CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+      CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Lint Firefox Extension
-        working-directory: "Base Extension/build/firefox"
-        run: web-ext lint
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-      - name: Create Zip and XPI Archives
-        working-directory: "Base Extension/build"
+      - name: Check Chrome credentials
+        id: creds
         run: |
-          cd chrome
-          zip -r ../../chrome-extension-${{ env.VERSION }}.zip *
-          cd ../firefox
-          zip -r ../../firefox-extension-${{ env.VERSION }}.xpi *
+          if [ -z "$CHROME_CLIENT_ID" ] || [ -z "$CHROME_CLIENT_SECRET" ] || [ -z "$CHROME_REFRESH_TOKEN" ] || [ -z "$CHROME_EXTENSION_ID" ]; then
+            echo "Chrome Web Store OAuth secrets are incomplete. Skipping upload."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$CHROME_PUBLISHER_ID" ]; then
+            echo "Missing CHROME_PUBLISHER_ID secret required by Chrome Web Store API v2."
+            echo "Find it in Chrome Web Store Developer Dashboard under Account/Publisher Settings and add it as a repository secret named CHROME_PUBLISHER_ID."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - name: Upload Chrome Extension to GitHub Release
-        uses: Shopify/upload-to-release@v2.0.0
+      - name: Download build artifacts
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
         with:
-          name: chrome-extension-${{ env.VERSION }}.zip
-          path: Base Extension/chrome-extension-${{ env.VERSION }}.zip
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          name: extension-packages
+          path: Base Extension/build
 
-      - name: Upload Firefox Extension to GitHub Release
-        uses: Shopify/upload-to-release@v2.0.0
-        with:
-          name: firefox-extension-${{ env.VERSION }}.xpi
-          path: Base Extension/firefox-extension-${{ env.VERSION }}.xpi
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload and Publish to Mozilla Firefox Store
-        # Only runs if API keys are set AND the GitHub release is NOT marked as a "Pre-release" (Beta).
-        if: ${{ env.WEB_EXT_API_KEY != '' && env.WEB_EXT_API_SECRET != '' && github.event.release.prerelease == false }}
+      - name: Upload and publish to Chrome Web Store
+        if: steps.creds.outputs.ready == 'true'
         working-directory: "Base Extension"
-        run: web-ext sign --source-dir ./build/firefox --channel listed
         env:
-          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
-          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
-
-      - name: Upload and Publish to Chrome Web Store
-        # Only runs if API credentials are set AND the GitHub release is NOT marked as a "Pre-release" (Beta).
-        if: ${{ env.CHROME_CLIENT_ID != '' && env.CHROME_CLIENT_SECRET != '' && env.CHROME_REFRESH_TOKEN != '' && env.CHROME_EXTENSION_ID != '' && github.event.release.prerelease == false }}
-        uses: mnao305/chrome-extension-upload@v6.0.0
-        with:
-          file-path: "Base Extension/chrome-extension-${{ env.VERSION }}.zip"
-          extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
-          client-id: ${{ secrets.CHROME_CLIENT_ID }}
-          client-secret: ${{ secrets.CHROME_CLIENT_SECRET }}
-          refresh-token: ${{ secrets.CHROME_REFRESH_TOKEN }}
-          publish: true
-
+          CHROME_ZIP_PATH: build/chrome-extension-${{ needs.build.outputs.version }}.zip
+          CWS_CANCEL_PENDING: "false"
+        run: node scripts/publish-cws.mjs
