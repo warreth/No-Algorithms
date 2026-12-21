@@ -1,5 +1,7 @@
 # No Algorithms by WarreTh
 
+[<img src="https://blog.mozilla.org/addons/files/2015/11/get-the-addon.png" alt="Get the add-on for Firefox" height="58">](https://addons.mozilla.org/en-US/firefox/addon/no-algorithms/) [<img src="https://developer.chrome.com/static/docs/webstore/branding/image/UV4C4ybeBTsZt43U4xis.png" alt="Available in the Chrome Web Store" height="58">](https://chromewebstore.google.com/detail/fcdiiaodicmddljfoceilmacapeppomi)
+
 Inspired by [No-Algorithms](https://github.com/thejoeman23/No-Algorithms) by thejoeman23.
 
 A browser extension that removes short-form video and algorithmic feeds from social media websites while keeping the useful parts intact.
@@ -30,10 +32,6 @@ Site filters stay always on with no pause toggle. The toolbar popup only control
 
 Preferences are stored locally via `chrome.storage.sync` (with fallback to `chrome.storage.local`).
 
-## Firefox permissions
-
-The Firefox build targets Manifest V2 (Chrome stays on Manifest V3). In Firefox, Manifest V2 grants the declared site permissions at install time and removes the per-site "Only when clicked" switch, so the extension cannot be turned off per website from the toolbar menu. To also prevent disabling it globally, follow the `policies.json` instructions in the welcome page.
-
 ## Screenshots
 
 ### YouTube
@@ -50,45 +48,10 @@ The Firefox build targets Manifest V2 (Chrome stays on Manifest V3). In Firefox,
 
 ## Installation
 
-- [Download on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/no-algorithms/)
-- [Download on Chrome Web Store](https://chromewebstore.google.com/detail/fcdiiaodicmddljfoceilmacapeppomi)
-
-Pre-release builds are available on the [Releases](https://github.com/WarreTh/No-Algorithms/releases) page:
+Install from the buttons at the top. Pre-release builds are available on the [Releases](https://github.com/WarreTh/No-Algorithms/releases) page:
 
 - **Google Chrome:** download `chrome-extension-[VERSION].zip`, unzip it, open `chrome://extensions`, enable Developer mode, and load the unzipped folder.
 - **Mozilla Firefox:** download `firefox-extension-[VERSION].xpi` and drag it into a Firefox window to install.
-
-## Development
-
-```bash
-cd "Base Extension"
-npm ci
-npm test            # build, typecheck, path/timer/CWS/engine/DOM tests
-npm run build:all   # build Chrome (MV3) and Firefox (MV2) into build/
-npm run lint        # web-ext lint on build/firefox
-npm run pack        # build and archive build/chrome.zip + build/firefox.xpi
-npm run test:visual # load build/chrome in Chromium and verify UI/CSS + popup
-npm run test:e2e    # load build/chrome in Chromium against live sites
-```
-
-Source layout inside `Base Extension/`:
-
-- `src/core/`: path compiler, bundled settings resolver, site engine, shared focus overlay, page timer, and timer settings storage.
-- `src/sites/`: one rule module per supported site.
-- `src/popup.ts`: popup script wired to `chrome.storage`.
-- `sites/shared/overlay.css`: single shared stylesheet with design tokens, overlay styles, timer styles, and popup/welcome components.
-- `sites/<site>/`: static CSS and `settings.json` per site.
-- `sites/popup/` and `sites/welcome/`: toolbar popup and onboarding lock guide.
-- `scripts/publish-cws.mjs`: Chrome Web Store API v2 uploader used by the release workflow.
-
-## Release workflow secrets
-
-Publishing to stores from GitHub Actions runs on non-prerelease GitHub releases (or manual `workflow_dispatch` with `publish_stores=true`).
-
-- **Firefox AMO:** `WEB_EXT_API_KEY`, `WEB_EXT_API_SECRET`
-- **Chrome Web Store API v2:** `CHROME_CLIENT_ID`, `CHROME_CLIENT_SECRET`, `CHROME_REFRESH_TOKEN`, `CHROME_EXTENSION_ID`, and `CHROME_PUBLISHER_ID` (found in the Chrome Web Store Developer Dashboard under Account/Publisher Settings).
-
-Note: if your Google Cloud OAuth consent screen is still in Testing mode, refresh tokens expire every 7 days and fail with `invalid_grant`. Publish the consent screen to Production before generating `CHROME_REFRESH_TOKEN`.
 
 ## Privacy
 
