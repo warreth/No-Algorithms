@@ -164,7 +164,7 @@ jobs:
       - name: Submit to Mozilla Firefox Add-ons
         if: steps.creds.outputs.ready == 'true'
         working-directory: "Base Extension"
-        run: npx web-ext sign --source-dir ./build/firefox --channel listed --approval-timeout 300000
+        run: npx web-ext sign --source-dir ./build/firefox --channel listed --approval-timeout 0
 
   publish-chrome:
     needs: build
